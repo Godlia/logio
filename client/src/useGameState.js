@@ -7,6 +7,8 @@ export function useGameState() {
     const [boardState, setBoardState] = useState(null);
     const [connected, setConnected] = useState(socket.connected);
     const [selectedIndex, setSelectedIndex] = useState(null);
+    const [yourColor, setYourColor] = useState(null);
+    const [turn, setTurn] = useState(null);
 
     useEffect(() => {
         const onConnect = () => setConnected(true);
@@ -14,6 +16,8 @@ export function useGameState() {
         const onGameJoined = (id) => setGameId(id);
         const onBoardState = (state) => setBoardState(state);
         const onBoardUpdated = (state) => setBoardState(state);
+        const onYourColor = (color) => setYourColor(color);
+        const onTurnChanged = (color) => setTurn(color);
         const onInvalidMove = () => {
             console.log("invalid move");
         };
@@ -23,6 +27,8 @@ export function useGameState() {
         socket.on('gameJoined', onGameJoined);
         socket.on('boardState', onBoardState);
         socket.on('boardUpdated', onBoardUpdated);
+        socket.on('yourColor', onYourColor);
+        socket.on('turnChanged', onTurnChanged);
         socket.on('invalidMove', onInvalidMove);
 
         return () => {
@@ -31,6 +37,8 @@ export function useGameState() {
             socket.off('gameJoined', onGameJoined);
             socket.off('boardState', onBoardState);
             socket.off('boardUpdated', onBoardUpdated);
+            socket.off('yourColor', onYourColor);
+            socket.off('turnChanged', onTurnChanged);
             socket.off('invalidMove', onInvalidMove);
         };
     }, []);
@@ -38,7 +46,6 @@ export function useGameState() {
     // actions — the "write" side, paired with the "read" state above
     const createGame = () => socket.emit('createGame');
     const joinGame = (id) => socket.emit('joinGame', id);
-    const changeColor = (hexcode) => socket.emit('changeColor', { gameId, hexcode });
 
     const selectSquare = (index) => {
         if (!boardState) return;
@@ -63,9 +70,11 @@ export function useGameState() {
 
     return {
         gameId,
-        connected,
         boardState,
+        connected,
         selectedIndex,
+        yourColor,
+        turn,
         createGame,
         joinGame,
         selectSquare,

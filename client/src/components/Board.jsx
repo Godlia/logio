@@ -1,7 +1,7 @@
 import "./Board.css";
 import Square from "./Square";
 
-function Board({ bgColor, boardState, selectedIndex, selectSquare }) {
+function Board({ boardState, selectedIndex, selectSquare }) {
     if (!boardState) return <p>Loading board...</p>;
 
     const { width, height, squares } = boardState;
@@ -9,7 +9,6 @@ function Board({ bgColor, boardState, selectedIndex, selectSquare }) {
     const gridStyle = {
         gridTemplateColumns: `repeat(${width}, 1fr)`,
         gridTemplateRows: `repeat(${height}, 1fr)`,
-        backgroundColor: bgColor,
     };
 
     return (
