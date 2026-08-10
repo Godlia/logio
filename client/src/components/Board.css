@@ -1,0 +1,14 @@
+/* client/src/components/Board.css */
+.board {
+    display: grid;
+    width: 80vmin;
+    height: 80vmin;
+    margin: 0 auto;
+    gap: 1px;
+}
+
+
+.board h2 {
+    color: black;
+    text-align: center;
+}
