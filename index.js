@@ -10,7 +10,7 @@ const httpServer = createServer(app);       // Express hands off to raw http ser
 const io = new Server(httpServer);          // Socket.io attaches to THAT server
 const games = new Map(); // gameId -> { boardState, turn, players: { red: socketId, black: socketId } }
 
-app.use(express.static('public'));          // Express: serves your frontend files
+app.use(express.static('client/dist'));          // Express: serves your frontend files
 
 io.on('connection', (socket) => {
     console.log('a player connected:', socket.id);
