@@ -3,7 +3,7 @@ const express = require('express');
 const { createServer } = require('http');
 const { Server } = require('socket.io');
 const { randomUUID } = require('crypto');
-const { generateStartingBoard, isValidRookMove } = require('./boardUtils.js');
+const { generateStartingBoard, isValidRookMove, checkWinCondition } = require('./boardUtils.js');
 
 const app = express();
 const httpServer = createServer(app);       // Express hands off to raw http server
@@ -86,6 +86,17 @@ io.on('connection', (socket) => {
         game.boardState.squares[to] = game.boardState.squares[from];
         game.boardState.squares[from] = { isOccupied: false, isRed: false };
 
+
+        const winner = checkWinCondition(game.boardState);
+        if (winner) {
+            game.winner = winner;
+            game.rematchRequests = new Set(); // reset any stale requests
+            io.to(gameId).emit('boardUpdated', game.boardState);
+            io.to(gameId).emit('gameOver', winner);
+            return; // don't flip turn — game's over
+        }
+
+
         game.turn = game.turn === 'red' ? 'black' : 'red'; // flip turn
 
         io.to(gameId).emit('boardUpdated', game.boardState);
@@ -94,6 +105,32 @@ io.on('connection', (socket) => {
 
     socket.on('disconnect', () => {
         console.log('player left:', socket.id);
+    });
+
+    socket.on('requestRematch', (gameId) => {
+        const game = games.get(gameId);
+        if (!game || !game.winner) return; // can only rematch after a finished game
+
+        if (!game.rematchRequests) game.rematchRequests = new Set();
+        game.rematchRequests.add(socket.id);
+
+        // let both players know someone requested, so UI can show "waiting for opponent"
+        io.to(gameId).emit('rematchRequested', socket.id);
+
+        const bothPlayersIn =
+            game.rematchRequests.has(game.players.red) &&
+            game.rematchRequests.has(game.players.black);
+
+        if (bothPlayersIn) {
+            game.boardState = generateStartingBoard(game.boardState.width, game.boardState.height);
+            game.turn = 'black';
+            game.winner = null;
+            game.rematchRequests = new Set();
+
+            io.to(gameId).emit('boardState', game.boardState);
+            io.to(gameId).emit('turnChanged', game.turn);
+            io.to(gameId).emit('rematchStarted');
+        }
     });
 });
 

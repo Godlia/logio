@@ -9,6 +9,8 @@ export function useGameState() {
     const [selectedIndex, setSelectedIndex] = useState(null);
     const [yourColor, setYourColor] = useState(null);
     const [turn, setTurn] = useState(null);
+    const [winner, setWinner] = useState(null);
+    const [rematchWaiting, setRematchWaiting] = useState(null);
 
     useEffect(() => {
         const onConnect = () => setConnected(true);
@@ -18,6 +20,14 @@ export function useGameState() {
         const onBoardUpdated = (state) => setBoardState(state);
         const onYourColor = (color) => setYourColor(color);
         const onTurnChanged = (color) => setTurn(color);
+        const onGameOver = (color) => setWinner(color);
+        const onRematchRequested = (socketId) => {
+            if (socketId === socket.id) setRematchWaiting(true);
+        };
+        const onRematchStarted = () => {
+            setWinner(null);
+            setRematchWaiting(false);
+        }
         const onInvalidMove = () => {
             console.log("invalid move");
         };
@@ -30,6 +40,9 @@ export function useGameState() {
         socket.on('yourColor', onYourColor);
         socket.on('turnChanged', onTurnChanged);
         socket.on('invalidMove', onInvalidMove);
+        socket.on('gameOver', onGameOver);
+        socket.on('rematchRequested', onRematchRequested);
+        socket.on('rematchStarted', onRematchStarted);
 
         return () => {
             socket.off('connect', onConnect);
@@ -40,13 +53,16 @@ export function useGameState() {
             socket.off('yourColor', onYourColor);
             socket.off('turnChanged', onTurnChanged);
             socket.off('invalidMove', onInvalidMove);
+            socket.off('gameOver', onGameOver);
+            socket.off('rematchRequested', onRematchRequested);
+            socket.off('rematchStarted', onRematchStarted);
         };
     }, []);
 
     // actions — the "write" side, paired with the "read" state above
     const createGame = () => socket.emit('createGame');
     const joinGame = (id) => socket.emit('joinGame', id);
-
+    const requestRematch = () => socket.emit('requestRematch', gameId);
     const selectSquare = (index) => {
         if (!boardState) return;
 
@@ -78,5 +94,8 @@ export function useGameState() {
         createGame,
         joinGame,
         selectSquare,
+        winner,
+        rematchWaiting,
+        requestRematch,
     };
 }

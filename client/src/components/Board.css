@@ -5,10 +5,7 @@
     height: 80vmin;
     margin: 0 auto;
     gap: 1px;
+    padding-top: 8vh;
 }
 
 
-.board h2 {
-    color: black;
-    text-align: center;
-}

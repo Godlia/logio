@@ -64,4 +64,46 @@ function isValidRookMove(boardState, from, to) {
     return true;
 }
 
-module.exports = { generateStartingBoard, isValidRookMove };
+
+function checkWinCondition(boardState) {
+    const { width, height, squares } = boardState;
+
+    const getColor = (x, y) => {
+        if (x < 0 || x >= width || y < 0 || y >= height) return null;
+        const square = squares[y * width + x];
+        if (!square.isOccupied) return null;
+        return square.isRed ? 'red' : 'black';
+    };
+
+    const directions = [
+        { dx: 1, dy: 0 },  // horizontal
+        { dx: 0, dy: 1 },  // vertical
+        { dx: 1, dy: 1 },  // diagonal down-right
+        { dx: 1, dy: -1 }, // diagonal up-right
+    ];
+
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const color = getColor(x, y);
+            if (!color) continue;
+
+            for (const { dx, dy } of directions) {
+                let count = 1;
+                for (let step = 1; step < 4; step++) {
+                    if (getColor(x + dx * step, y + dy * step) === color) {
+                        count++;
+                    } else {
+                        break;
+                    }
+                }
+                if (count >= 4) return color;
+            }
+        }
+    }
+
+    return null; // no winner yet
+}
+
+
+
+module.exports = { generateStartingBoard, isValidRookMove, checkWinCondition };

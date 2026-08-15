@@ -6,7 +6,7 @@ function Lobby({ onCreateGame, onJoinGame }) {
     const [inputId, setInputId] = useState('');
     return (
         <div>
-            <h2>Lobby</h2>
+            <h2>Logio</h2>
             <button onClick={onCreateGame}>Create Game</button>
             <input
                 value={inputId}
