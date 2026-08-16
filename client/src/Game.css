@@ -13,6 +13,7 @@
         border-right: 0px transparent solid !important;
         border-bottom: 1px solid black !important;
         align-items: center;
+        width: 100vw;
     }
 }
 
