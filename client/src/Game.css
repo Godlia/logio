@@ -9,11 +9,17 @@
     .gameDiv {
         flex-direction: column !important;
     }
+    .left {
+        border-right: 0px transparent solid !important;
+        border-bottom: 1px solid black !important;
+        align-items: center;
+    }
 }
 
 .left {
     width: 20vw;
     border-right: 1px solid black;
+    border-bottom: 0px transparent;
 }
 
 .right {
