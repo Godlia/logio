@@ -14,6 +14,7 @@
         border-bottom: 1px solid black !important;
         align-items: center !important;
         width: 100vw !important;
+        justify-content: center !important;
     }
 }
 
