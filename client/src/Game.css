@@ -5,6 +5,12 @@
     flex-direction: row;
 }
 
+@media (min-width: 768px) {
+    .gameDiv {
+        flex-direction: column !important;
+    }
+}
+
 .left {
     width: 20vw;
     border-right: 1px solid black;
