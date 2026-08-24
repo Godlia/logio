@@ -2,7 +2,7 @@
 import Board from './components/Board';
 import './Game.css';
 
-function Game({ gameId, boardState, selectedIndex, selectSquare, yourColor, turn, winner, rematchWaiting, requestRematch }) {
+function Game({ gameId, boardState, selectedIndex, selectSquare, yourColor, turn, winner, rematchWaiting, requestRematch, previousBoard }) {
   return (
     <div className='gameDiv'>
       <div className='left'>
@@ -24,6 +24,7 @@ function Game({ gameId, boardState, selectedIndex, selectSquare, yourColor, turn
           boardState={boardState}
           selectedIndex={selectedIndex}
           selectSquare={selectSquare}
+          previousBoard={previousBoard}
         />
       </div>
     </div>

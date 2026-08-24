@@ -1,5 +1,5 @@
 // client/src/useGameState.js
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { socket } from './socket';
 
 export function useGameState() {
@@ -11,13 +11,22 @@ export function useGameState() {
     const [turn, setTurn] = useState(null);
     const [winner, setWinner] = useState(null);
     const [rematchWaiting, setRematchWaiting] = useState(null);
+    const [previousBoard, setPreviousBoard] = useState(null);
+    const currentBoardRef = useRef(null);
 
     useEffect(() => {
         const onConnect = () => setConnected(true);
         const onDisconnect = () => setConnected(false);
         const onGameJoined = (id) => setGameId(id);
-        const onBoardState = (state) => setBoardState(state);
-        const onBoardUpdated = (state) => setBoardState(state);
+        const onBoardState = (state) => {
+            currentBoardRef.current = state
+            setBoardState(state);
+        }
+        const onBoardUpdated = (state) => {
+            setPreviousBoard(currentBoardRef.current);
+            currentBoardRef.current = state;
+            setBoardState(state);
+        }
         const onYourColor = (color) => setYourColor(color);
         const onTurnChanged = (color) => setTurn(color);
         const onGameOver = (color) => setWinner(color);
@@ -97,5 +106,6 @@ export function useGameState() {
         winner,
         rematchWaiting,
         requestRematch,
+        previousBoard,
     };
 }
